@@ -22,9 +22,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -33,27 +30,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.dgb.taskmaster.R
-import com.dgb.taskmaster.domain.model.Task
-import com.dgb.taskmaster.presentation.components.TaskDialog
 import com.dgb.taskmaster.presentation.components.TaskItemCard
 import com.dgb.taskmaster.ui.theme.TaskMasterTheme
-
-private sealed class EditorState {
-    data object Closed : EditorState()
-    data object Add : EditorState()
-    data class Edit(val task: Task) : EditorState()
-}
-
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun TaskListScreen(
     viewModel: TaskViewModel,
     onOpenSettings: () -> Unit,
+    onAddTask: () -> Unit,
+    onEditTask: (Int) -> Unit,
     modifier: Modifier = Modifier,
 ){
     val tasks by viewModel.tasks.collectAsStateWithLifecycle()
-    var editorState by remember { mutableStateOf<EditorState>(EditorState.Closed) }
 
     Scaffold(
         modifier = modifier,
@@ -81,7 +70,7 @@ fun TaskListScreen(
         },
         floatingActionButton = {
             FloatingActionButton(
-                onClick = { editorState = EditorState.Add },
+                onClick = onAddTask,
                 elevation = FloatingActionButtonDefaults.elevation(
                     defaultElevation = 4.dp,
                     pressedElevation = 6.dp,
@@ -127,44 +116,11 @@ fun TaskListScreen(
                   TaskItemCard(
                       task = task,
                       onToggleCompleted = { viewModel.toggleTaskCompleted(task) },
-                      onEdit = { editorState = EditorState.Edit(task) },
+                      onEdit = { onEditTask(task.id) },
                       onDelete = { viewModel.deleteTask(task) },
                   )
               }
             }
-        }
-    }
-
-    when (val state = editorState) {
-        EditorState.Closed -> Unit
-        EditorState.Add -> {
-            TaskDialog(
-                dialogTitle = "Nueva tarea",
-                initialTitle = "",
-                initialDescription = "",
-                onDismiss = { editorState = EditorState.Closed },
-                onSave = { title, description ->
-                    viewModel.addTask(title, description)
-                    editorState = EditorState.Closed
-                },
-            )
-        }
-        is EditorState.Edit -> {
-            TaskDialog(
-                dialogTitle = "Editar tarea",
-                initialTitle = state.task.title,
-                initialDescription = state.task.description,
-                onDismiss = { editorState = EditorState.Closed },
-                onSave = { title, description ->
-                    viewModel.updateTask(
-                        state.task.copy(
-                            title = title,
-                            description = description,
-                        ),
-                    )
-                    editorState = EditorState.Closed
-                },
-            )
         }
     }
 }

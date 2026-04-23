@@ -7,6 +7,8 @@ interface TaskRepository {
 
     fun getAllTasks(): Flow<List<Task>>
 
+    fun getTaskById(taskId: Int): Flow<Task?>
+
     suspend fun insertTask(task: Task)
 
     suspend fun updateTask(task: Task)

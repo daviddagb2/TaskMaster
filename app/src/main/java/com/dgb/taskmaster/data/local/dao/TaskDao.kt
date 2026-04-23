@@ -23,4 +23,7 @@ interface TaskDao {
     @Query(value = "SELECT * FROM tasks ORDER BY createdAt DESC")
     fun getAllTask(): Flow<List<TaskEntity>>
 
+    @Query("SELECT * FROM tasks WHERE id = :taskId LIMIT 1")
+    fun getTaskById(taskId: Int): Flow<TaskEntity?>
+
 }

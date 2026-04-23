@@ -15,6 +15,11 @@ class TaskRepositoryImpl(
         return  taskDao.getAllTask().map { list -> list.map { it.toDomain() } }
     }
 
+    override fun getTaskById(taskId: Int): Flow<Task?> {
+        return taskDao.getTaskById(taskId)
+            .map { entity -> entity?.toDomain() }
+    }
+
     override suspend fun insertTask(task: Task) {
         return  taskDao.insertTask(task.toEntity())
     }

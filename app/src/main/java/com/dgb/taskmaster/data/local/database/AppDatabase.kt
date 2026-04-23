@@ -14,7 +14,7 @@ import com.dgb.taskmaster.data.local.entity.TaskEntity
 )
 abstract class AppDatabase: RoomDatabase() {
 
-    abstract fun taskDato(): TaskDao
+    abstract fun taskDao(): TaskDao
 
     companion object{
 
